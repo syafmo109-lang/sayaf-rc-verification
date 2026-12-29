@@ -1,0 +1,1 @@
+{"compilerOptions": {"target": "es2022", "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "module": "nodenext", "types": ["node"]}, "include": ["apps/api", "packages", "tests/*.ts"]}

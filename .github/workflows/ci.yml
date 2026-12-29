@@ -1,0 +1,39 @@
+name: verify
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash scripts/rc-verify.sh
+      # The next two steps have no "if", so they run only when the verification above succeeded.
+      - name: PostgreSQL client tools
+        run: |
+          command -v psql || { sudo apt-get update && sudo apt-get install -y postgresql-client; }
+          psql --version
+      - name: PostgreSQL tests
+        shell: bash
+        env: { PG_ADMIN_URL: 'postgres://postgres:postgres@localhost:5432' }
+        run: npm run test:postgres 2>&1 | tee reports/postgres.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sayaf-results
+          if-no-files-found: warn
+          path: |
+            package-lock.json
+            package.json
+            apps/web/package.json
+            apps/web/dist
+            reports

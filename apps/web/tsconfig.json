@@ -1,0 +1,1 @@
+{"compilerOptions": {"target": "es2022", "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "lib": ["es2022", "dom", "dom.iterable"]}, "include": ["src", "vite.config.ts"]}

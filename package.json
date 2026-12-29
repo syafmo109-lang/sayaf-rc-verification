@@ -1,0 +1,27 @@
+{
+ "name": "sayaf",
+ "type": "module",
+ "private": true,
+ "workspaces": [
+  "apps/web"
+ ],
+ "engines": {
+  "node": ">=22.12"
+ },
+ "scripts": {
+  "build": "npm run build -w @sayaf/web",
+  "start": "node --env-file-if-exists=.env --experimental-sqlite --experimental-strip-types apps/api/server.ts",
+  "test": "node --experimental-sqlite --experimental-strip-types --test tests/*.test.ts",
+  "test:e2e": "node tests/e2e.cjs",
+  "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
+  "test:postgres": "bash scripts/test-postgres.sh"
+ },
+ "devDependencies": {
+  "typescript": "6.0.3",
+  "@types/node": "^22.12.0",
+  "playwright": "1.63.0"
+ },
+ "dependencies": {
+  "pg": "^8.13.0"
+ }
+}
