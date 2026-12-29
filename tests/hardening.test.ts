@@ -1,9 +1,11 @@
+import { assertDatabase } from './assert-db.ts';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os';
 const dir = mkdtempSync(tmpdir() + '/h-');
 Object.assign(process.env, { DATA_DIR: dir, NODE_ENV: 'test', QUOTA_BYTES: '1000', MAX_FILES: '20' });
 test('copy, versions, quotas, failures, isolation', async () => {
   const { server, db, storage, sweep } = await import('../apps/api/server.ts');
+  await assertDatabase(db);
   await new Promise<void>(r => server.listen(0, r)); test.after(() => { server.closeAllConnections(); server.close(); });
   const base = `http://localhost:${(server.address() as any).port}/api`;
   const call = async (path: string, method = 'GET', body?: any, cookie = '') => {

@@ -1,8 +1,10 @@
+import { assertDatabase } from './assert-db.ts';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { request } from 'node:http'; import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os';
 Object.assign(process.env, { DATA_DIR: mkdtempSync(tmpdir() + '/x-'), NODE_ENV: 'test', MAX_FILES: '2', MAX_VERSIONS: '3', TRUSTED_PROXIES: '127.0.0.9' });
 test('lockout, sessions, limits, concurrency', async () => {
   const { server, db } = await import('../apps/api/server.ts');
+  await assertDatabase(db);
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r)); test.after(() => { server.closeAllConnections(); server.close(); });
   const port = (server.address() as { port: number }).port;
   type Reply = { s: number; c: string; d: any };

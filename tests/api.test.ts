@@ -1,8 +1,10 @@
+import { assertDatabase } from './assert-db.ts';
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os';
 process.env.DATA_DIR = mkdtempSync(tmpdir() + '/s-'); process.env.NODE_ENV = 'test';
 test('phase 1 flow', async () => {
-  const { server } = await import('../apps/api/server.ts');
+  const { server, db } = await import('../apps/api/server.ts');
+  await assertDatabase(db);
   await new Promise<void>(r => server.listen(0, r)); test.after(() => { server.closeAllConnections(); server.close(); });
   const base = `http://localhost:${(server.address() as any).port}/api`;
   const call = async (path: string, method = 'GET', body?: any, cookie = '') => {
